@@ -9,16 +9,15 @@
 body{background:#2a0a4a;color:white;text-align:center;padding:20px}
 h1{font-size:40px;margin:20px 0}
 input{width:100%;max-width:400px;padding:18px;margin:10px auto;display:block;border:none;border-radius:15px;font-size:18px;text-align:center}
-button{background:#ff8c00;color:white;border:none;border-radius:15px;padding:18px 40px;font-size:20px;font-weight:bold;cursor:pointer;margin-top:10px}
+button{background:#ff8c00;color:white;border:none;border-radius:15px;padding:18px 20px;font-size:18px;font-weight:bold;cursor:pointer;margin:5px}
 .cartao{background:linear-gradient(135deg,#7b2ff7,#ff6a00);border-radius:25px;padding:25px;text-align:left;max-width:400px;margin:20px auto}
-.cartao small{font-size:16px}
 .cartao h2{font-size:28px;margin:10px 0}
 .cartao .num{font-size:20px;letter-spacing:2px}
 .saldo{font-size:48px;font-weight:bold;margin:10px 0}
-#telaBanco{display:none}
+#telaBanco,#painel{display:none}
 .botoes{display:flex;gap:10px;justify-content:center;max-width:400px;margin:auto}
 .botoes button{flex:1}
-#extrato{max-width:400px;margin:20px auto;text-align:left;background:white;color:#333;border-radius:15px;padding:15px}
+.caixa{max-width:400px;margin:20px auto;text-align:left;background:white;color:#333;border-radius:15px;padding:15px}
 </style>
 </head>
 <body>
@@ -41,16 +40,27 @@ button{background:#ff8c00;color:white;border:none;border-radius:15px;padding:18p
 <small>SALDO DISPONÍVEL</small>
 </div>
 <input id="valor" type="number" placeholder="Valor em Kz">
+<input id="destino" placeholder="Transferir para quem? Ex: Maria">
 <div class="botoes">
 <button onclick="mexer(1)">Depositar</button>
 <button onclick="mexer(-1)" style="background:#ff4081">Levantar</button>
 </div>
-<div id="extrato"><b>Extrato</b><div id="lista"></div></div>
+<button onclick="transferir()" style="width:100%;max-width:400px;background:#7b2ff7">Transferir</button>
+<button onclick="verPainel()" style="background:#333">Sou a Criadora - Ver quem entrou</button>
+<div class="caixa"><b>Extrato</b><div id="lista"></div></div>
+</div>
+
+<div id="painel">
+<h1>Painel da Criadora</h1>
+<p>Quem entrou no site:</p>
+<div class="caixa"><div id="listaEntradas"></div></div>
+<button onclick="voltar()">Voltar</button>
 </div>
 
 <script>
 let saldo = Number(localStorage.getItem('heth_saldo') || 48000);
 let ext = JSON.parse(localStorage.getItem('heth_ext') || '[]');
+let entradas = JSON.parse(localStorage.getItem('heth_entradas') || '[]');
 function mostrar(){
 document.getElementById('saldo').innerText = saldo;
 document.getElementById('lista').innerHTML = ext.map(e=>'<p>'+e+'</p>').join('');
@@ -60,6 +70,8 @@ let n = document.getElementById('nome').value;
 let s = document.getElementById('senha').value;
 if(!n) return alert('Escreve o teu nome');
 if(s !== '1234') return alert('Senha errada. É 1234');
+entradas.unshift(n + ' - ' + new Date().toLocaleString());
+localStorage.setItem('heth_entradas', JSON.stringify(entradas));
 document.getElementById('nomeCartao').innerText = n.toUpperCase();
 document.getElementById('telaLogin').style.display='none';
 document.getElementById('telaBanco').style.display='block';
@@ -70,9 +82,31 @@ let v = Number(document.getElementById('valor').value);
 if(!v) return alert('Escreve o valor');
 if(tipo==1){saldo+=v; ext.unshift('Depositou '+v+' Kz');}
 else{if(v>saldo) return alert('Saldo insuficiente'); saldo-=v; ext.unshift('Levantou '+v+' Kz');}
+salvar(); mostrar();
+}
+function transferir(){
+let v = Number(document.getElementById('valor').value);
+let d = document.getElementById('destino').value;
+if(!v) return alert('Escreve o valor');
+if(!d) return alert('Escreve para quem vais transferir');
+if(v>saldo) return alert('Saldo insuficiente');
+saldo-=v; ext.unshift('Transferiu '+v+' Kz para '+d);
+salvar(); mostrar(); alert('Transferência feita para '+d);
+}
+function salvar(){
 localStorage.setItem('heth_saldo',saldo);
 localStorage.setItem('heth_ext',JSON.stringify(ext));
-mostrar();
+}
+function verPainel(){
+let senha = prompt('Senha da criadora:');
+if(senha !== '1234') return alert('Não és a criadora');
+document.getElementById('telaBanco').style.display='none';
+document.getElementById('painel').style.display='block';
+document.getElementById('listaEntradas').innerHTML = entradas.map(e=>'<p>'+e+'</p>').join('') || '<p>Ninguém entrou ainda</p>';
+}
+function voltar(){
+document.getElementById('painel').style.display='none';
+document.getElementById('telaBanco').style.display='block';
 }
 mostrar();
 </script>
