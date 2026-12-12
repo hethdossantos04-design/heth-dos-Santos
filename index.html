@@ -23,6 +23,7 @@ button{padding:12px 15px;margin:5px;border:none;border-radius:10px;color:white;f
 <h1 style="color:#6a0dad">HETH BANK 🏦</h1>
 <p>Teu Banco Digital</p>
 <input type="text" id="nome" placeholder="Teu nome completo">
+<input type="password" id="senha" placeholder="A tua senha">
 <br>
 <button class="trans" onclick="entrar()">Entrar / Criar conta</button>
 </div>
@@ -54,18 +55,41 @@ button{padding:12px 15px;margin:5px;border:none;border-radius:10px;color:white;f
 
 <script>
 let nomeAtual = "";
+let senhaAtual = "";
 let saldo = 0;
 let historico = [];
+let contas = JSON.parse(localStorage.getItem("hethbank_contas") || "{}");
+
+function salvar(){
+  contas[nomeAtual] = {senha: senhaAtual, saldo: saldo, historico: historico};
+  localStorage.setItem("hethbank_contas", JSON.stringify(contas));
+}
 
 function entrar(){
   let n = document.getElementById("nome").value;
+  let s = document.getElementById("senha").value;
   if(n == ""){
     alert("Escreve o teu nome primeiro!");
     return;
   }
+  if(s == ""){
+    alert("Escreve a tua senha!");
+    return;
+  }
   nomeAtual = n;
-  saldo = 0;
-  historico = [];
+  senhaAtual = s;
+  if(contas[nomeAtual]){
+    if(contas[nomeAtual].senha != senhaAtual){
+      alert("Senha errada!");
+      return;
+    }
+    saldo = contas[nomeAtual].saldo;
+    historico = contas[nomeAtual].historico;
+  } else {
+    saldo = 0;
+    historico = [];
+    salvar();
+  }
   document.getElementById("login").style.display = "none";
   document.getElementById("banco").style.display = "block";
   document.getElementById("saudacao").innerText = "Olá, " + nomeAtual + "!";
@@ -76,6 +100,7 @@ function entrar(){
 function atualizar(){
   document.getElementById("saldo").innerText = saldo + " Kz";
   document.getElementById("historico").innerHTML = "<b>Histórico:</b><br>" + historico.join("<br>");
+  salvar();
 }
 
 function depositar(){
@@ -109,6 +134,7 @@ function sair(){
   document.getElementById("banco").style.display = "none";
   document.getElementById("login").style.display = "block";
   document.getElementById("nome").value = "";
+  document.getElementById("senha").value = "";
 }
 </script>
 
