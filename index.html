@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HETH BANK</title>
+<style>
+body{font-family:Arial;background:#6a0dad;color:white;text-align:center;padding:20px}
+.box{background:white;color:#333;border-radius:15px;padding:20px;max-width:400px;margin:20px auto}
+h1{color:white}
+.saldo{font-size:32px;font-weight:bold;color:#6a0dad}
+input{width:90%;padding:12px;margin:8px;border-radius:8px;border:1px solid #ccc;font-size:16px}
+button{width:45%;padding:12px;margin:5px;border:none;border-radius:8px;font-size:16px;color:white;cursor:pointer}
+.dep{background:#6a0dad}.lev{background:#ff4081}
+#extrato{text-align:left;margin-top:15px}
+</style>
+</head>
+<body>
+<h1>HETH BANK</h1>
+<p>Seu Mini Banco</p>
+<div class="box">
+<p>Saldo Atual</p>
+<div class="saldo" id="saldo">0 Kz</div>
+<input type="number" id="valor" placeholder="Digite o valor em Kz">
+<br>
+<button class="dep" onclick="depositar()">Depositar</button>
+<button class="lev" onclick="levantar()">Levantar</button>
+<div id="extrato"><h3>Extrato</h3></div>
+</div>
+<script>
+let saldo = Number(localStorage.getItem('saldo')||0);
+let ext = JSON.parse(localStorage.getItem('ext')||'[]');
+function mostrar(){
+document.getElementById('saldo').innerText = saldo + ' Kz';
+document.getElementById('extrato').innerHTML = '<h3>Extrato</h3>' + ext.map(e=>'<p>'+e+'</p>').join('');
+}
+function depositar(){
+let v = Number(document.getElementById('valor').value);
+if(!v) return alert('Digite um valor');
+saldo+=v; ext.unshift('Depositou '+v+' Kz');
+localStorage.setItem('saldo',saldo); localStorage.setItem('ext',JSON.stringify(ext));
+mostrar();
+}
+function levantar(){
+let v = Number(document.getElementById('valor').value);
+if(!v) return alert('Digite um valor');
+if(v>saldo) return alert('Saldo insuficiente');
+saldo-=v; ext.unshift('Levantou '+v+' Kz');
+localStorage.setItem('saldo',saldo); localStorage.setItem('ext',JSON.stringify(ext));
+mostrar();
+}
+mostrar();
+</script>
+</body>
+</html>
