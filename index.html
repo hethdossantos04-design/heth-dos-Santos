@@ -5,48 +5,73 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HETH BANK</title>
 <style>
-body{font-family:Arial;background:#6a0dad;color:white;text-align:center;padding:20px}
-.box{background:white;color:#333;border-radius:15px;padding:20px;max-width:400px;margin:20px auto}
-h1{color:white}
-.saldo{font-size:32px;font-weight:bold;color:#6a0dad}
-input{width:90%;padding:12px;margin:8px;border-radius:8px;border:1px solid #ccc;font-size:16px}
-button{width:45%;padding:12px;margin:5px;border:none;border-radius:8px;font-size:16px;color:white;cursor:pointer}
-.dep{background:#6a0dad}.lev{background:#ff4081}
-#extrato{text-align:left;margin-top:15px}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial}
+body{background:#2a0a4a;color:white;text-align:center;padding:20px}
+h1{font-size:40px;margin:20px 0}
+input{width:100%;max-width:400px;padding:18px;margin:10px auto;display:block;border:none;border-radius:15px;font-size:18px;text-align:center}
+button{background:#ff8c00;color:white;border:none;border-radius:15px;padding:18px 40px;font-size:20px;font-weight:bold;cursor:pointer;margin-top:10px}
+.cartao{background:linear-gradient(135deg,#7b2ff7,#ff6a00);border-radius:25px;padding:25px;text-align:left;max-width:400px;margin:20px auto}
+.cartao small{font-size:16px}
+.cartao h2{font-size:28px;margin:10px 0}
+.cartao .num{font-size:20px;letter-spacing:2px}
+.saldo{font-size:48px;font-weight:bold;margin:10px 0}
+#telaBanco{display:none}
+.botoes{display:flex;gap:10px;justify-content:center;max-width:400px;margin:auto}
+.botoes button{flex:1}
+#extrato{max-width:400px;margin:20px auto;text-align:left;background:white;color:#333;border-radius:15px;padding:15px}
 </style>
 </head>
 <body>
+
+<div id="telaLogin">
 <h1>HETH BANK</h1>
-<p>Seu Mini Banco</p>
-<div class="box">
-<p>Saldo Atual</p>
-<div class="saldo" id="saldo">0 Kz</div>
-<input type="number" id="valor" placeholder="Digite o valor em Kz">
-<br>
-<button class="dep" onclick="depositar()">Depositar</button>
-<button class="lev" onclick="levantar()">Levantar</button>
-<div id="extrato"><h3>Extrato</h3></div>
+<p style="font-size:20px;margin:20px">Quem está a entrar?</p>
+<input id="nome" placeholder="Escreve o teu nome">
+<input id="senha" type="password" placeholder="Senha: 1234">
+<button onclick="entrar()">ENTRAR</button>
 </div>
+
+<div id="telaBanco">
+<h1>HETH BANK</h1>
+<div class="cartao">
+<small>HETH BANK • CARTÃO</small>
+<h2 id="nomeCartao">HETH DOS SANTOS</h2>
+<div class="num">1234 5678 9012 3456</div>
+<div class="saldo"><span id="saldo">48000</span> Kz</div>
+<small>SALDO DISPONÍVEL</small>
+</div>
+<input id="valor" type="number" placeholder="Valor em Kz">
+<div class="botoes">
+<button onclick="mexer(1)">Depositar</button>
+<button onclick="mexer(-1)" style="background:#ff4081">Levantar</button>
+</div>
+<div id="extrato"><b>Extrato</b><div id="lista"></div></div>
+</div>
+
 <script>
-let saldo = Number(localStorage.getItem('saldo')||0);
-let ext = JSON.parse(localStorage.getItem('ext')||'[]');
+let saldo = Number(localStorage.getItem('heth_saldo') || 48000);
+let ext = JSON.parse(localStorage.getItem('heth_ext') || '[]');
 function mostrar(){
-document.getElementById('saldo').innerText = saldo + ' Kz';
-document.getElementById('extrato').innerHTML = '<h3>Extrato</h3>' + ext.map(e=>'<p>'+e+'</p>').join('');
+document.getElementById('saldo').innerText = saldo;
+document.getElementById('lista').innerHTML = ext.map(e=>'<p>'+e+'</p>').join('');
 }
-function depositar(){
-let v = Number(document.getElementById('valor').value);
-if(!v) return alert('Digite um valor');
-saldo+=v; ext.unshift('Depositou '+v+' Kz');
-localStorage.setItem('saldo',saldo); localStorage.setItem('ext',JSON.stringify(ext));
+function entrar(){
+let n = document.getElementById('nome').value;
+let s = document.getElementById('senha').value;
+if(!n) return alert('Escreve o teu nome');
+if(s !== '1234') return alert('Senha errada. É 1234');
+document.getElementById('nomeCartao').innerText = n.toUpperCase();
+document.getElementById('telaLogin').style.display='none';
+document.getElementById('telaBanco').style.display='block';
 mostrar();
 }
-function levantar(){
+function mexer(tipo){
 let v = Number(document.getElementById('valor').value);
-if(!v) return alert('Digite um valor');
-if(v>saldo) return alert('Saldo insuficiente');
-saldo-=v; ext.unshift('Levantou '+v+' Kz');
-localStorage.setItem('saldo',saldo); localStorage.setItem('ext',JSON.stringify(ext));
+if(!v) return alert('Escreve o valor');
+if(tipo==1){saldo+=v; ext.unshift('Depositou '+v+' Kz');}
+else{if(v>saldo) return alert('Saldo insuficiente'); saldo-=v; ext.unshift('Levantou '+v+' Kz');}
+localStorage.setItem('heth_saldo',saldo);
+localStorage.setItem('heth_ext',JSON.stringify(ext));
 mostrar();
 }
 mostrar();
