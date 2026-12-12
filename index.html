@@ -5,149 +5,112 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HETH BANK</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:Arial}
-body{background:#2a0a4a;color:white;text-align:center;padding:20px}
-h1{font-size:40px;margin:20px 0}
-input{width:100%;max-width:400px;padding:18px;margin:10px auto;display:block;border:none;border-radius:15px;font-size:18px;text-align:center}
-button{background:#ff8c00;color:white;border:none;border-radius:15px;padding:18px 20px;font-size:18px;font-weight:bold;cursor:pointer;margin:5px}
-.cartao{background:linear-gradient(135deg,#7b2ff7,#ff6a00);border-radius:25px;padding:25px;text-align:left;max-width:400px;margin:20px auto}
-.cartao h2{font-size:28px;margin:10px 0}
-.cartao .num{font-size:20px;letter-spacing:2px}
-.saldo{font-size:48px;font-weight:bold;margin:10px 0}
-#telaBanco,#painel,#telaCriar{display:none}
-.botoes{display:flex;gap:10px;justify-content:center;max-width:400px;margin:auto}
-.botoes button{flex:1}
-.caixa{max-width:400px;margin:20px auto;text-align:left;background:white;color:#333;border-radius:15px;padding:15px}
-.link{color:#ffd700;cursor:pointer;margin:15px}
+body{font-family:Arial;background:#1a0033;margin:0;padding:20px;color:white;text-align:center}
+.caixa{max-width:400px;margin:auto;background:white;color:black;padding:20px;border-radius:20px}
+.cartao{background:linear-gradient(135deg,#6a0dad,#ff8c00);border-radius:25px;padding:25px;text-align:left;color:white}
+input{width:90%;padding:12px;margin:8px 0;border-radius:10px;border:1px solid #ccc;font-size:16px}
+button{padding:12px 15px;margin:5px;border:none;border-radius:10px;color:white;font-size:16px;cursor:pointer}
+.dep{background:green}
+.lev{background:red}
+.trans{background:#6a0dad}
+.sair{background:#333}
+.hist{text-align:left;margin-top:15px;font-size:14px}
 </style>
 </head>
 <body>
 
-<div id="telaLogin">
-<h1>HETH BANK</h1>
-<p style="font-size:20px;margin:20px">Quem está a entrar?</p>
-<input id="nome" placeholder="Teu nome">
-<input id="senha" type="password" placeholder="Tua senha">
-<button onclick="entrar()">ENTRAR</button>
-<p class="link" onclick="mostrarCriar()">Não tens conta? Criar conta aqui</p>
+<div class="caixa" id="login">
+<h1 style="color:#6a0dad">HETH BANK 🏦</h1>
+<p>Teu Banco Digital</p>
+<input type="text" id="nome" placeholder="Teu nome completo">
+<br>
+<button class="trans" onclick="entrar()">Entrar / Criar conta</button>
 </div>
 
-<div id="telaCriar">
-<h1>HETH BANK</h1>
-<p style="font-size:20px;margin:20px">Criar a tua conta</p>
-<input id="novoNome" placeholder="Escolhe o teu nome">
-<input id="novaSenha" type="password" placeholder="Cria a tua senha">
-<button onclick="criarConta()">CRIAR CONTA</button>
-<p class="link" onclick="mostrarLogin()">Já tens conta? Entrar</p>
-</div>
+<div class="caixa" id="banco" style="display:none">
+<h2 id="saudacao" style="color:#6a0dad"></h2>
 
-<div id="telaBanco">
-<h1>HETH BANK</h1>
 <div class="cartao">
-<small>HETH BANK • CARTÃO</small>
-<h2 id="nomeCartao">HETH DOS SANTOS</h2>
-<div class="num">1234 5678 9012 3456</div>
-<div class="saldo"><span id="saldo">0</span> Kz</div>
-<small>SALDO DISPONÍVEL</small>
-</div>
-<input id="valor" type="number" placeholder="Valor em Kz">
-<input id="destino" placeholder="Transferir para quem?">
-<div class="botoes">
-<button onclick="mexer(1)">Depositar</button>
-<button onclick="mexer(-1)" style="background:#ff4081">Levantar</button>
-</div>
-<button onclick="transferir()" style="width:100%;max-width:400px;background:#7b2ff7">Transferir</button>
-<button onclick="verPainel()" style="background:#333">Sou a Criadora - Ver quem entrou</button>
-<button onclick="sair()" style="background:#555">Sair</button>
-<div class="caixa"><b>Extrato</b><div id="lista"></div></div>
+<p style="margin:0">HETH BANK • CARTÃO</p>
+<h2 id="nomeCartao" style="margin:12px 0;font-size:24px">HETH DOS SANTOS</h2>
+<p style="letter-spacing:2px">1234 5678 9012 3456</p>
+<h1 id="saldo" style="margin:10px 0;font-size:42px">0 Kz</h1>
+<p style="margin:0;font-size:14px">SALDO DISPONÍVEL</p>
 </div>
 
-<div id="painel">
-<h1>Painel da Criadora</h1>
-<p>Quem entrou no site:</p>
-<div class="caixa"><div id="listaEntradas"></div></div>
-<button onclick="voltar()">Voltar</button>
+<br>
+<input type="number" id="valor" placeholder="Escreve o valor em Kz">
+<br>
+<button class="dep" onclick="depositar()">Depositar</button>
+<button class="lev" onclick="levantar()">Levantar</button>
+<br>
+<input type="text" id="destino" placeholder="Para quem vais transferir?">
+<br>
+<button class="trans" onclick="transferir()">Transferir</button>
+<button class="sair" onclick="sair()">Sair</button>
+
+<div class="hist" id="historico"></div>
 </div>
 
 <script>
-let utilizadorAtual = '';
-let contas = JSON.parse(localStorage.getItem('heth_contas') || '{}');
-let entradas = JSON.parse(localStorage.getItem('heth_entradas') || '[]');
-function mostrarCriar(){
-document.getElementById('telaLogin').style.display='none';
-document.getElementById('telaCriar').style.display='block';
-}
-function mostrarLogin(){
-document.getElementById('telaCriar').style.display='none';
-document.getElementById('telaLogin').style.display='block';
-}
-function criarConta(){
-let n = document.getElementById('novoNome').value.trim();
-let s = document.getElementById('novaSenha').value;
-if(!n || !s) return alert('Escreve nome e senha');
-if(contas[n]) return alert('Este nome já tem conta. Vai para Entrar');
-contas[n] = {senha:s, saldo:48000, ext:[]};
-localStorage.setItem('heth_contas', JSON.stringify(contas));
-alert('Conta criada! Agora entra com a tua senha');
-mostrarLogin();
-}
+let nomeAtual = "";
+let saldo = 0;
+let historico = [];
+
 function entrar(){
-let n = document.getElementById('nome').value.trim();
-let s = document.getElementById('senha').value;
-if(!contas[n]) return alert('Não tens conta. Clica em Criar conta');
-if(contas[n].senha !== s) return alert('Senha errada');
-utilizadorAtual = n;
-entradas.unshift(n + ' - ' + new Date().toLocaleString());
-localStorage.setItem('heth_entradas', JSON.stringify(entradas));
-document.getElementById('nomeCartao').innerText = n.toUpperCase();
-document.getElementById('telaLogin').style.display='none';
-document.getElementById('telaBanco').style.display='block';
-mostrar();
+  let n = document.getElementById("nome").value;
+  if(n == ""){
+    alert("Escreve o teu nome primeiro!");
+    return;
+  }
+  nomeAtual = n;
+  saldo = 0;
+  historico = [];
+  document.getElementById("login").style.display = "none";
+  document.getElementById("banco").style.display = "block";
+  document.getElementById("saudacao").innerText = "Olá, " + nomeAtual + "!";
+  document.getElementById("nomeCartao").innerText = nomeAtual.toUpperCase();
+  atualizar();
 }
-function mostrar(){
-let c = contas[utilizadorAtual];
-document.getElementById('saldo').innerText = c.saldo;
-document.getElementById('lista').innerHTML = c.ext.map(e=>'<p>'+e+'</p>').join('');
+
+function atualizar(){
+  document.getElementById("saldo").innerText = saldo + " Kz";
+  document.getElementById("historico").innerHTML = "<b>Histórico:</b><br>" + historico.join("<br>");
 }
-function salvar(){
-localStorage.setItem('heth_contas', JSON.stringify(contas));
+
+function depositar(){
+  let v = Number(document.getElementById("valor").value);
+  if(v <= 0){ alert("Escreve um valor válido!"); return; }
+  saldo = saldo + v;
+  historico.push("Depositaste " + v + " Kz");
+  atualizar();
 }
-function mexer(tipo){
-let v = Number(document.getElementById('valor').value);
-if(!v) return alert('Escreve o valor');
-let c = contas[utilizadorAtual];
-if(tipo==1){c.saldo+=v; c.ext.unshift('Depositou '+v+' Kz');}
-else{if(v>c.saldo) return alert('Saldo insuficiente'); c.saldo-=v; c.ext.unshift('Levantou '+v+' Kz');}
-salvar(); mostrar();
+
+function levantar(){
+  let v = Number(document.getElementById("valor").value);
+  if(v <= 0){ alert("Escreve um valor válido!"); return; }
+  if(v > saldo){ alert("Saldo insuficiente!"); return; }
+  saldo = saldo - v;
+  historico.push("Levantaste " + v + " Kz");
+  atualizar();
 }
+
 function transferir(){
-let v = Number(document.getElementById('valor').value);
-let d = document.getElementById('destino').value.trim();
-if(!v) return alert('Escreve o valor');
-if(!d) return alert('Escreve para quem vais transferir');
-if(!contas[d]) return alert('Essa pessoa não tem conta no HETH BANK');
-if(v>contas[utilizadorAtual].saldo) return alert('Saldo insuficiente');
-contas[utilizadorAtual].saldo-=v;
-contas[utilizadorAtual].ext.unshift('Transferiu '+v+' Kz para '+d);
-contas[d].saldo+=v;
-contas[d].ext.unshift('Recebeu '+v+' Kz de '+utilizadorAtual);
-salvar(); mostrar(); alert('Transferência feita para '+d);
+  let v = Number(document.getElementById("valor").value);
+  let d = document.getElementById("destino").value;
+  if(v <= 0 || d == ""){ alert("Escreve o valor e o destino!"); return; }
+  if(v > saldo){ alert("Saldo insuficiente!"); return; }
+  saldo = saldo - v;
+  historico.push("Transferiste " + v + " Kz para " + d);
+  atualizar();
 }
-function verPainel(){
-let senha = prompt('Senha da criadora:');
-if(senha !== 'Heth123') return alert('Não és a criadora');
-document.getElementById('telaBanco').style.display='none';
-document.getElementById('painel').style.display='block';
-document.getElementById('listaEntradas').innerHTML = entradas.map(e=>'<p>'+e+'</p>').join('') || '<p>Ninguém entrou ainda</p>';
-}
-function voltar(){
-document.getElementById('painel').style.display='none';
-document.getElementById('telaBanco').style.display='block';
-}
+
 function sair(){
-document.getElementById('telaBanco').style.display='none';
-document.getElementById('telaLogin').style.display='block';
+  document.getElementById("banco").style.display = "none";
+  document.getElementById("login").style.display = "block";
+  document.getElementById("nome").value = "";
 }
 </script>
+
 </body>
 </html>
